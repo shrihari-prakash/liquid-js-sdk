@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.16-beta
+
+- Added MongoDB query expression support for user search:
+  - Added and exported `QueryComparisonOperators`, `QueryFieldCondition`, `UserQueryFilter`, and `UserSearchQuery` types.
+  - Updated `query` parameter in `UserSearchParams` and `AdminUserSearchParams` to support structured `UserQueryFilter` objects in addition to search strings.
+
 ## 0.0.15-beta
 
 - Added single-flight mutex in `HttpClient` (`handleUnauthorized`) to coordinate concurrent 401 requests and prevent race conditions on token refresh.

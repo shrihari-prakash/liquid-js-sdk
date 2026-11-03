@@ -140,8 +140,40 @@ export interface LoginResponse {
   sessionHash?: string;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Search query expressions (MongoDB query mode)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface QueryComparisonOperators<T = any> {
+  $eq?: T;
+  $ne?: T;
+  $gt?: T;
+  $gte?: T;
+  $lt?: T;
+  $lte?: T;
+  $in?: T[];
+  $nin?: T[];
+  $exists?: boolean;
+  $regex?: string;
+  $options?: string;
+}
+
+export type QueryFieldCondition<T = any> = T | QueryComparisonOperators<T>;
+
+export type UserQueryFilter = {
+  [K in keyof User]?: QueryFieldCondition<User[K]>;
+} & {
+  $or?: UserQueryFilter[];
+  $and?: UserQueryFilter[];
+  $not?: UserQueryFilter | QueryComparisonOperators<any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [field: string]: any;
+};
+
+export type UserSearchQuery = string | UserQueryFilter;
+
 export interface UserSearchParams extends PaginationParams {
-  query: string;
+  query: UserSearchQuery;
 }
 
 export interface FollowParams {
@@ -280,7 +312,7 @@ export interface AdminUpdateUserParams {
 }
 
 export interface AdminUserSearchParams extends PaginationParams {
-  query: string;
+  query: UserSearchQuery;
 }
 
 export interface BanParams {
