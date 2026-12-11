@@ -19,6 +19,9 @@ import type {
   LoginHistoryEntry,
   InviteCode,
   PaginationParams,
+  Passkey,
+  GetAdminPasskeysParams,
+  DeletePasskeyParams,
 } from "../../types.js";
 
 export class AdminUsersNamespace {
@@ -252,6 +255,33 @@ export class AdminUsersNamespace {
       method: "POST",
       path: `${this.base}/invite-codes`,
       body: params,
+    });
+  }
+
+  // ── Passkeys ─────────────────────────────────────────────────────────────────
+
+  /**
+   * List all registered passkeys for a specific user.
+   * Scope: `admin:profile:passkey:read`
+   * Query: `?target=<userId>`
+   * GET /user/admin-api/passkeys
+   */
+  listPasskeys(params: GetAdminPasskeysParams): Promise<LiquidResponse<{ passkeys: Passkey[] }>> {
+    return this.http.request({
+      path: `${this.base}/passkeys`,
+      query: params,
+    });
+  }
+
+  /**
+   * Delete a specific passkey by its _id as an admin.
+   * Scope: `admin:profile:passkey:write`
+   * DELETE /user/admin-api/passkeys/:passkeyId
+   */
+  deletePasskey(params: DeletePasskeyParams): Promise<LiquidResponse<{ deleted: true }>> {
+    return this.http.request({
+      method: "DELETE",
+      path: `${this.base}/passkeys/${encodeURIComponent(params.passkeyId)}`,
     });
   }
 }

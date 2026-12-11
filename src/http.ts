@@ -47,6 +47,10 @@ export class HttpClient {
 
   constructor(private readonly options: HttpClientOptions) {}
 
+  getBaseUrl(): string {
+    return this.options.baseUrl;
+  }
+
   private async handleUnauthorized(): Promise<string | null> {
     if (!this.options.onUnauthorized) {
       return null;

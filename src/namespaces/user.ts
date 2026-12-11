@@ -1,4 +1,5 @@
 import type { HttpClient } from "../http.js";
+import { startPasskeyAuthentication, startPasskeyRegistration } from "../passkey.js";
 import type {
   LiquidResponse,
   User,
@@ -24,6 +25,17 @@ import type {
   LoginHistoryEntry,
   InviteCode,
   PaginationParams,
+  Passkey,
+  PasskeyRegistrationOptionsResponse,
+  VerifyPasskeyRegistrationParams,
+  RenamePasskeyParams,
+  DeletePasskeyParams,
+  PasskeyLoginOptionsParams,
+  PasskeyLoginOptionsResponse,
+  VerifyPasskeyLoginParams,
+  PasskeyLoginVerifyResponse,
+  RegisterPasskeyParams,
+  LoginWithPasskeyParams,
 } from "../types.js";
 
 export class UserNamespace {
@@ -394,5 +406,232 @@ export class UserNamespace {
       body: params,
       unauthenticated: true,
     });
+  }
+
+  // ── Passkeys ────────────────────────────────────────────────────────────────
+
+  /**
+   * List the authenticated user's registered passkeys.
+   * Scope: `delegated:profile:passkey:read`
+   * GET /user/passkeys
+   *
+   * Works from any client origin allowed by Liquid's CORS configuration.
+   */
+  listPasskeys(): Promise<LiquidResponse<{ passkeys: Passkey[] }>> {
+    return this.http.request({ path: "/user/passkeys" });
+  }
+
+  /**
+   * Generate WebAuthn registration options (`PublicKeyCredentialCreationOptions` JSON)
+   * and a `challengeId` to begin registering a new passkey.
+   * Scope: `delegated:profile:passkey:write`
+   * POST /user/passkeys/register/options
+   *
+   * **WebAuthn domain / `rpId` behavior:**
+   * - Direct browser registration from a client app only works when Liquid and the client share
+   *   a root domain (with `PASSKEY_RP_ID` set to the parent domain and `PASSKEY_ORIGINS` /
+   *   `CORS_ALLOWED_ORIGINS` configured on the Liquid server).
+   * - Apps on a separate root domain must direct users to Liquid's hosted `/register-passkey` page
+   *   (see `buildRegisterPasskeyUrl()`).
+   */
+  getPasskeyRegistrationOptions(): Promise<LiquidResponse<PasskeyRegistrationOptionsResponse>> {
+    return this.http.request({
+      method: "POST",
+      path: "/user/passkeys/register/options",
+    });
+  }
+
+  /**
+   * Verify a WebAuthn registration credential created in the browser and persist the passkey.
+   * Scope: `delegated:profile:passkey:write`
+   * Body: `{ challengeId, credential, name? }`
+   * POST /user/passkeys/register/verify
+   *
+   * **WebAuthn domain / `rpId` behavior:**
+   * - Direct browser registration only works when Liquid and the client share a root domain
+   *   (`PASSKEY_RP_ID` set to the parent domain, `PASSKEY_ORIGINS` / `CORS_ALLOWED_ORIGINS` configured).
+   * - Separate-domain apps must enroll passkeys on Liquid's hosted `/register-passkey` page.
+   */
+  verifyPasskeyRegistration(
+    params: VerifyPasskeyRegistrationParams
+  ): Promise<LiquidResponse<{ passkey: Passkey }>> {
+    return this.http.request({
+      method: "POST",
+      path: "/user/passkeys/register/verify",
+      body: params,
+    });
+  }
+
+  /**
+   * Rename one of the authenticated user's passkeys.
+   * Scope: `delegated:profile:passkey:write`
+   * Body: `{ name }`
+   * PATCH /user/passkeys/:passkeyId
+   *
+   * Works from any client origin allowed by Liquid's CORS configuration.
+   */
+  renamePasskey(params: RenamePasskeyParams): Promise<LiquidResponse<{ passkey: Passkey }>> {
+    return this.http.request({
+      method: "PATCH",
+      path: `/user/passkeys/${encodeURIComponent(params.passkeyId)}`,
+      body: { name: params.name },
+    });
+  }
+
+  /**
+   * Delete one of the authenticated user's passkeys.
+   * Scope: `delegated:profile:passkey:write`
+   * DELETE /user/passkeys/:passkeyId
+   *
+   * Works from any client origin allowed by Liquid's CORS configuration.
+   */
+  deletePasskey(params: DeletePasskeyParams): Promise<LiquidResponse<{ deleted: true }>> {
+    return this.http.request({
+      method: "DELETE",
+      path: `/user/passkeys/${encodeURIComponent(params.passkeyId)}`,
+    });
+  }
+
+  /**
+   * Generate WebAuthn authentication options (`PublicKeyCredentialRequestOptions` JSON)
+   * and a `challengeId` to begin logging in with a passkey (public, unauthenticated).
+   * Body: `{ username?, email? }` (omit both for discoverable / usernameless passkey login)
+   * POST /user/passkeys/login/options
+   *
+   * **WebAuthn domain / `rpId` behavior:**
+   * - Direct browser login from a client app only works when Liquid and the client share
+   *   a root domain (with `PASSKEY_RP_ID` set to the parent domain and `PASSKEY_ORIGINS` /
+   *   `CORS_ALLOWED_ORIGINS` configured).
+   * - Apps on a separate root domain must send users to Liquid's hosted `/login` page
+   *   (see `buildPasskeyLoginUrl()`).
+   */
+  getPasskeyLoginOptions(
+    params?: PasskeyLoginOptionsParams
+  ): Promise<LiquidResponse<PasskeyLoginOptionsResponse>> {
+    return this.http.request({
+      method: "POST",
+      path: "/user/passkeys/login/options",
+      body: params ?? {},
+      unauthenticated: true,
+    });
+  }
+
+  /**
+   * Verify a WebAuthn assertion credential from the browser to log in with a passkey (public, unauthenticated).
+   * Body: `{ challengeId, credential, userAgent? }`
+   * POST /user/passkeys/login/verify
+   */
+  verifyPasskeyLogin(
+    params: VerifyPasskeyLoginParams
+  ): Promise<LiquidResponse<PasskeyLoginVerifyResponse>> {
+    return this.http.request({
+      method: "POST",
+      path: "/user/passkeys/login/verify",
+      body: params,
+      unauthenticated: true,
+    });
+  }
+
+  /**
+   * Browser convenience helper: runs the full passkey registration flow end-to-end:
+   * 1. `getPasskeyRegistrationOptions()` (`POST /user/passkeys/register/options`)
+   * 2. `navigator.credentials.create(...)` via `startPasskeyRegistration()`
+   * 3. `verifyPasskeyRegistration(...)` (`POST /user/passkeys/register/verify`)
+   *
+   * Scope: `delegated:profile:passkey:write`
+   *
+   * **Important — WebAuthn domain / `rpId` requirement:**
+   * - Direct browser registration only works when Liquid and your client app share a root domain
+   *   (with `PASSKEY_RP_ID` set to the parent domain and `PASSKEY_ORIGINS` / `CORS_ALLOWED_ORIGINS`
+   *   configured on the Liquid server).
+   * - If your client app is hosted on a separate root domain, WebAuthn security rules prevent creating
+   *   credentials for Liquid's `rpId` directly; redirect users to Liquid's hosted `/register-passkey`
+   *   page instead (see `buildRegisterPasskeyUrl()`).
+   */
+  async registerPasskey(
+    params?: RegisterPasskeyParams
+  ): Promise<LiquidResponse<{ passkey: Passkey }>> {
+    const optionsRes = await this.getPasskeyRegistrationOptions();
+    if (!optionsRes.ok || !optionsRes.data?.options || !optionsRes.data?.challengeId) {
+      return {
+        status: optionsRes.status,
+        ok: false,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        data: optionsRes.data as any,
+      };
+    }
+
+    const credential = await startPasskeyRegistration(optionsRes.data.options, {
+      signal: params?.signal,
+    });
+
+    return this.verifyPasskeyRegistration({
+      challengeId: optionsRes.data.challengeId,
+      credential,
+      ...(params?.name !== undefined ? { name: params.name } : {}),
+    });
+  }
+
+  /**
+   * Browser convenience helper: runs the full passkey login flow end-to-end (public, unauthenticated):
+   * 1. `getPasskeyLoginOptions({ username, email })` (`POST /user/passkeys/login/options`)
+   * 2. `navigator.credentials.get(...)` via `startPasskeyAuthentication()`
+   * 3. `verifyPasskeyLogin({ challengeId, credential, userAgent })` (`POST /user/passkeys/login/verify`)
+   *
+   * **Important — WebAuthn domain / `rpId` requirement:**
+   * - Direct browser login only works when Liquid and your client app share a root domain
+   *   (with `PASSKEY_RP_ID` set to the parent domain and `PASSKEY_ORIGINS` / `CORS_ALLOWED_ORIGINS`
+   *   configured on the Liquid server).
+   * - If your client app is hosted on a separate root domain, send users to Liquid's hosted `/login`
+   *   page instead (see `buildPasskeyLoginUrl()`).
+   */
+  async loginWithPasskey(
+    params?: LoginWithPasskeyParams
+  ): Promise<LiquidResponse<PasskeyLoginVerifyResponse>> {
+    const optionsParams: PasskeyLoginOptionsParams | undefined =
+      params?.username !== undefined || params?.email !== undefined
+        ? {
+            ...(params.username !== undefined ? { username: params.username } : {}),
+            ...(params.email !== undefined ? { email: params.email } : {}),
+          }
+        : undefined;
+
+    const optionsRes = await this.getPasskeyLoginOptions(optionsParams);
+    if (!optionsRes.ok || !optionsRes.data?.options || !optionsRes.data?.challengeId) {
+      return {
+        status: optionsRes.status,
+        ok: false,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        data: optionsRes.data as any,
+      };
+    }
+
+    const credential = await startPasskeyAuthentication(optionsRes.data.options, {
+      mediation: params?.mediation,
+      signal: params?.signal,
+    });
+
+    return this.verifyPasskeyLogin({
+      challengeId: optionsRes.data.challengeId,
+      credential,
+      ...(params?.userAgent !== undefined ? { userAgent: params.userAgent } : {}),
+    });
+  }
+
+  /**
+   * Build the URL to Liquid's hosted passkey registration page (`/register-passkey`).
+   * Use this when your client app is on a separate root domain from Liquid and cannot perform
+   * direct WebAuthn registration.
+   */
+  buildRegisterPasskeyUrl(): string {
+    return new URL("/register-passkey", this.http.getBaseUrl()).toString();
+  }
+
+  /**
+   * Build the URL to Liquid's hosted login page (`/login`), where users on separate root
+   * domains can sign in with a passkey.
+   */
+  buildPasskeyLoginUrl(): string {
+    return new URL("/login", this.http.getBaseUrl()).toString();
   }
 }

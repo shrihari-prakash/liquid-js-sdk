@@ -14,6 +14,8 @@ export type {
   SystemSettings,
   SystemStats,
   SystemVersion,
+  Passkey,
+  PasskeyDeviceType,
 } from "./types.js";
 
 // Request param types — User
@@ -40,6 +42,22 @@ export type {
   Setup2FAParams,
   Do2FAParams,
   GetFollowersParams,
+  PasskeyCredentialDescriptorJSON,
+  PasskeyRegistrationOptionsJSON,
+  PasskeyAuthenticationOptionsJSON,
+  PasskeyRegistrationCredentialJSON,
+  PasskeyAuthenticationCredentialJSON,
+  PasskeyRegistrationOptionsResponse,
+  VerifyPasskeyRegistrationParams,
+  RenamePasskeyParams,
+  DeletePasskeyParams,
+  PasskeyLoginOptionsParams,
+  PasskeyLoginOptionsResponse,
+  VerifyPasskeyLoginParams,
+  PasskeyLoginVerifyResponse,
+  RegisterPasskeyParams,
+  PasskeyMediationRequirement,
+  LoginWithPasskeyParams,
 } from "./types.js";
 
 // Request param types — Admin / Client
@@ -64,6 +82,7 @@ export type {
   ClientFollowStatusParams,
   ClientFollowersParams,
   ClientBlockStatusParams,
+  GetAdminPasskeysParams,
 } from "./types.js";
 
 // Request param types — OAuth
@@ -108,6 +127,19 @@ export { ClientUsersNamespace } from "./namespaces/client/index.js";
 export { ClientOAuthNamespace } from "./namespaces/client/index.js";
 export { ClientRolesNamespace } from "./namespaces/client/index.js";
 export { ClientSystemNamespace } from "./namespaces/client/index.js";
+
+// Browser WebAuthn passkey helpers
+export {
+  isPasskeySupported,
+  startPasskeyRegistration,
+  startPasskeyAuthentication,
+  base64urlToBuffer,
+  bufferToBase64url,
+} from "./passkey.js";
+export type {
+  StartPasskeyRegistrationOptions,
+  StartPasskeyAuthenticationOptions,
+} from "./passkey.js";
 
 import { LiquidClient } from "./client.js";
 import type { LiquidClientOptions } from "./types.js";

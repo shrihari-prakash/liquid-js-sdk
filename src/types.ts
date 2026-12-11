@@ -289,6 +289,178 @@ export interface InviteCode {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Passkeys (WebAuthn)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type PasskeyDeviceType = "singleDevice" | "multiDevice";
+
+export interface Passkey {
+  _id: string;
+  name: string;
+  deviceType: PasskeyDeviceType;
+  backedUp: boolean;
+  transports: string[];
+  lastUsedAt: string | null;
+  createdAt: string | null;
+}
+
+export interface PasskeyCredentialDescriptorJSON {
+  id: string;
+  type: "public-key";
+  transports?: string[];
+}
+
+export interface PasskeyRegistrationOptionsJSON {
+  rp: {
+    name: string;
+    id?: string;
+  };
+  user: {
+    id: string;
+    name: string;
+    displayName: string;
+  };
+  challenge: string;
+  pubKeyCredParams: Array<{
+    alg: number;
+    type: "public-key";
+  }>;
+  timeout?: number;
+  excludeCredentials?: PasskeyCredentialDescriptorJSON[];
+  authenticatorSelection?: {
+    authenticatorAttachment?: "platform" | "cross-platform";
+    requireResidentKey?: boolean;
+    residentKey?: "discouraged" | "preferred" | "required";
+    userVerification?: "required" | "preferred" | "discouraged";
+  };
+  attestation?: "none" | "indirect" | "direct" | "enterprise";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  extensions?: Record<string, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
+}
+
+export interface PasskeyAuthenticationOptionsJSON {
+  challenge: string;
+  timeout?: number;
+  rpId?: string;
+  allowCredentials?: PasskeyCredentialDescriptorJSON[];
+  userVerification?: "required" | "preferred" | "discouraged";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  extensions?: Record<string, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
+}
+
+export interface PasskeyRegistrationCredentialJSON {
+  id: string;
+  rawId: string;
+  type: "public-key" | (string & {});
+  response: {
+    clientDataJSON: string;
+    attestationObject: string;
+    transports?: string[];
+    publicKeyAlgorithm?: number;
+    publicKey?: string;
+    authenticatorData?: string;
+  };
+  authenticatorAttachment?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  clientExtensionResults?: Record<string, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
+}
+
+export interface PasskeyAuthenticationCredentialJSON {
+  id: string;
+  rawId: string;
+  type: "public-key" | (string & {});
+  response: {
+    clientDataJSON: string;
+    authenticatorData: string;
+    signature: string;
+    userHandle?: string;
+  };
+  authenticatorAttachment?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  clientExtensionResults?: Record<string, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
+}
+
+export interface PasskeyRegistrationOptionsResponse {
+  options: PasskeyRegistrationOptionsJSON;
+  challengeId: string;
+}
+
+export interface VerifyPasskeyRegistrationParams {
+  challengeId: string;
+  credential: PasskeyRegistrationCredentialJSON;
+  name?: string;
+}
+
+export interface RenamePasskeyParams {
+  /** Passkey _id (forwarded as URL path segment /user/passkeys/:passkeyId) */
+  passkeyId: string;
+  /** New display name for the passkey */
+  name: string;
+}
+
+export interface DeletePasskeyParams {
+  /** Passkey _id (forwarded as URL path segment) */
+  passkeyId: string;
+}
+
+export interface PasskeyLoginOptionsParams {
+  /** Supply username OR email, or omit both for discoverable (usernameless) passkey login */
+  username?: string;
+  email?: string;
+}
+
+export interface PasskeyLoginOptionsResponse {
+  options: PasskeyAuthenticationOptionsJSON;
+  challengeId: string;
+}
+
+export interface VerifyPasskeyLoginParams {
+  challengeId: string;
+  credential: PasskeyAuthenticationCredentialJSON;
+  /** Optional — required when `user.login.require-user-agent` is enabled server-side */
+  userAgent?: string;
+}
+
+export interface PasskeyLoginVerifyResponse {
+  "2faEnabled": boolean;
+  hasPasskey?: boolean;
+  /** Returned when 2FA is enabled — pass to `do2FA.sessionHash` */
+  sessionHash?: string;
+  userInfo?: User;
+}
+
+export interface RegisterPasskeyParams {
+  /** Optional friendly name for the registered passkey */
+  name?: string;
+  /** Optional AbortSignal to cancel the WebAuthn browser prompt */
+  signal?: AbortSignal;
+}
+
+export type PasskeyMediationRequirement = "optional" | "required" | "silent" | "conditional";
+
+export interface LoginWithPasskeyParams extends PasskeyLoginOptionsParams {
+  /** Optional — required when `user.login.require-user-agent` is enabled server-side */
+  userAgent?: string;
+  /** Browser credential mediation mode (e.g. "conditional" for passkey autofill) */
+  mediation?: PasskeyMediationRequirement;
+  /** Optional AbortSignal to cancel the WebAuthn browser prompt */
+  signal?: AbortSignal;
+}
+
+export interface GetAdminPasskeysParams {
+  /** Target user's _id — sent as query param `?target=…` */
+  target: string;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Admin / Client user management
 // ─────────────────────────────────────────────────────────────────────────────
 

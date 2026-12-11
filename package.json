@@ -1,6 +1,6 @@
 {
   "name": "liquid-js-sdk",
-  "version": "0.0.16-beta",
+  "version": "0.0.17-beta",
   "description": "A universal (browser + Node.js) SDK for all Liquid authentication platform APIs.",
   "keywords": [
     "liquid",
@@ -48,6 +48,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "lint": "tsc --noEmit",
+    "test": "node --experimental-transform-types --import ./test/register-ts-loader.mjs --test test/*.test.ts",
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {

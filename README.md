@@ -67,6 +67,10 @@ const liquid = createLiquidClient({
 | `liquid.health.*`        | Public             | `liquid.health.check()`                                       |
 | `liquid.sso.*`           | Public             | `liquid.sso.buildGoogleLoginUrl()`                            |
 
+## Passkeys
+
+`listPasskeys()`, `renamePasskey()`, and `deletePasskey()` work from any CORS-allowed domain. Direct browser registration/login (`registerPasskey()`, `loginWithPasskey()`) requires sharing a root domain with Liquid (`PASSKEY_RP_ID`, `PASSKEY_ORIGINS`, `CORS_ALLOWED_ORIGINS`); separate-domain apps must use Liquid's hosted `/register-passkey` and `/login` pages (`buildRegisterPasskeyUrl()`, `buildPasskeyLoginUrl()`).
+
 ## Response Format
 
 All SDK calls return a `Promise<LiquidResponse<T>>`:
