@@ -74,7 +74,7 @@ export class AdminUsersNamespace {
 
   /**
    * Soft-delete or permanently delete a user (respects `permanent` param or server default).
-   * Scope: `admin:profile:write`
+   * Scope: `admin:profile:delete`
    * Body: `{ target: "<userId>", permanent?: boolean }`
    * DELETE /user/admin-api/delete
    */
@@ -88,7 +88,7 @@ export class AdminUsersNamespace {
 
   /**
    * Permanently delete a user and all associated records.
-   * Scope: `admin:profile:write`
+   * Scope: `admin:profile:delete`
    * Body: `{ target: "<userId>" }`
    * DELETE /user/admin-api/permanent-delete
    */

@@ -74,7 +74,7 @@ export class ClientUsersNamespace {
 
   /**
    * Soft-delete or permanently delete a user (respects `permanent` param or server default).
-   * Scope: `client:profile:write`
+   * Scope: `client:profile:delete`
    * Body: `{ target: "<userId>", permanent?: boolean }`
    * DELETE /user/client-api/delete
    */
@@ -88,7 +88,7 @@ export class ClientUsersNamespace {
 
   /**
    * Permanently delete a user and all associated records.
-   * Scope: `client:profile:write`
+   * Scope: `client:profile:delete`
    * Body: `{ target: "<userId>" }`
    * DELETE /user/client-api/permanent-delete
    */
