@@ -79,6 +79,8 @@ export interface User {
   isBanned?: boolean;
   isRestricted?: boolean;
   isVerified?: boolean;
+  isDeleted?: boolean;
+  deletedDate?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   customData?: Record<string, any>;
   createdAt?: string;
@@ -122,6 +124,16 @@ export interface UpdateMeParams {
   country?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
+}
+
+export interface DeleteMeParams {
+  /** Required when `user.account-deletion.require-current-password` is enabled and the user has a password */
+  currentPassword?: string;
+}
+
+export interface DeleteAccountResponse {
+  /** True if the account was permanently deleted, false if soft-deleted */
+  permanent: boolean;
 }
 
 export interface LoginParams {
@@ -588,6 +600,37 @@ export interface GetAdminLoginHistoryParams extends PaginationParams {
 export interface GetInviteCodesParams {
   /** Target user's _id — sent as query param `?target=…` */
   target: string;
+}
+
+export interface DeleteUserParams {
+  /** Target user's MongoDB _id */
+  target: string;
+  /** Override server default `user.account-deletion.permanent-delete` */
+  permanent?: boolean;
+}
+
+export interface PermanentDeleteUserParams {
+  /** Target user's MongoDB _id */
+  target: string;
+}
+
+export interface GetDeletedStatusParams {
+  /** Target user's MongoDB _id */
+  userId: string;
+}
+
+export interface DeletedStatus {
+  permanentlyDeleted: boolean;
+  deletedAt: string | null;
+}
+
+export interface GetDeletedStatusBatchParams {
+  /** Array of 1–100 user MongoDB _id values */
+  targets: string[];
+}
+
+export interface DeletedStatusBatchResponse {
+  results: Record<string, DeletedStatus>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

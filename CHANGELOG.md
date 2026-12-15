@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.18-beta
+
+- Added account deletion and deleted-status APIs:
+  - `users.deleteMe()` (`DELETE /user/me`)
+  - `client.users.delete()`, `client.users.permanentDelete()`, `client.users.getDeletedStatus()`, `client.users.getDeletedStatusBatch()`
+  - `admin.users.delete()`, `admin.users.permanentDelete()`, `admin.users.getDeletedStatus()`, `admin.users.getDeletedStatusBatch()`
+  - Exported `DeleteMeParams`, `DeleteAccountResponse`, `DeleteUserParams`, `PermanentDeleteUserParams`, `GetDeletedStatusParams`, `DeletedStatus`, `GetDeletedStatusBatchParams`, and `DeletedStatusBatchResponse`.
+
 ## 0.0.16-beta
 
 - Added MongoDB query expression support for user search:

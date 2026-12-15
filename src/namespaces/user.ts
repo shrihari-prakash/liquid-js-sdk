@@ -5,6 +5,8 @@ import type {
   User,
   CreateUserParams,
   UpdateMeParams,
+  DeleteMeParams,
+  DeleteAccountResponse,
   LoginParams,
   LoginResponse,
   UserSearchParams,
@@ -171,6 +173,20 @@ export class UserNamespace {
       method: "PATCH",
       path: "/user/me",
       body: params,
+    });
+  }
+
+  /**
+   * Delete the authenticated user's account.
+   * Scope: `delegated:profile:delete`
+   * Body: `{ currentPassword? }`
+   * DELETE /user/me
+   */
+  deleteMe(params?: DeleteMeParams): Promise<LiquidResponse<DeleteAccountResponse>> {
+    return this.http.request({
+      method: "DELETE",
+      path: "/user/me",
+      ...(params !== undefined ? { body: params } : {}),
     });
   }
 

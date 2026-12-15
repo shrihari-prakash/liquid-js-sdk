@@ -16,12 +16,16 @@ export type {
   SystemVersion,
   Passkey,
   PasskeyDeviceType,
+  DeleteAccountResponse,
+  DeletedStatus,
+  DeletedStatusBatchResponse,
 } from "./types.js";
 
 // Request param types — User
 export type {
   CreateUserParams,
   UpdateMeParams,
+  DeleteMeParams,
   LoginParams,
   LoginResponse,
   QueryComparisonOperators,
@@ -83,6 +87,10 @@ export type {
   ClientFollowersParams,
   ClientBlockStatusParams,
   GetAdminPasskeysParams,
+  DeleteUserParams,
+  PermanentDeleteUserParams,
+  GetDeletedStatusParams,
+  GetDeletedStatusBatchParams,
 } from "./types.js";
 
 // Request param types — OAuth

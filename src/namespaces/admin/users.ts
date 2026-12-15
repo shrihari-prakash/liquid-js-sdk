@@ -22,6 +22,13 @@ import type {
   Passkey,
   GetAdminPasskeysParams,
   DeletePasskeyParams,
+  DeleteUserParams,
+  PermanentDeleteUserParams,
+  DeleteAccountResponse,
+  GetDeletedStatusParams,
+  DeletedStatus,
+  GetDeletedStatusBatchParams,
+  DeletedStatusBatchResponse,
 } from "../../types.js";
 
 export class AdminUsersNamespace {
@@ -61,6 +68,61 @@ export class AdminUsersNamespace {
     return this.http.request({
       method: "PATCH",
       path: `${this.base}/update`,
+      body: params,
+    });
+  }
+
+  /**
+   * Soft-delete or permanently delete a user (respects `permanent` param or server default).
+   * Scope: `admin:profile:write`
+   * Body: `{ target: "<userId>", permanent?: boolean }`
+   * DELETE /user/admin-api/delete
+   */
+  delete(params: DeleteUserParams): Promise<LiquidResponse<DeleteAccountResponse>> {
+    return this.http.request({
+      method: "DELETE",
+      path: `${this.base}/delete`,
+      body: params,
+    });
+  }
+
+  /**
+   * Permanently delete a user and all associated records.
+   * Scope: `admin:profile:write`
+   * Body: `{ target: "<userId>" }`
+   * DELETE /user/admin-api/permanent-delete
+   */
+  permanentDelete(params: PermanentDeleteUserParams): Promise<LiquidResponse<DeleteAccountResponse>> {
+    return this.http.request({
+      method: "DELETE",
+      path: `${this.base}/permanent-delete`,
+      body: params,
+    });
+  }
+
+  /**
+   * Check whether a single user has been permanently deleted.
+   * Scope: `admin:profile:read`
+   * GET /user/admin-api/deleted-status/:userId
+   */
+  getDeletedStatus(params: GetDeletedStatusParams): Promise<LiquidResponse<DeletedStatus>> {
+    return this.http.request({
+      path: `${this.base}/deleted-status/${encodeURIComponent(params.userId)}`,
+    });
+  }
+
+  /**
+   * Check permanent-deletion status for multiple users (1–100 targets).
+   * Scope: `admin:profile:read`
+   * Body: `{ targets: ["<userId1>", ...] }`
+   * POST /user/admin-api/deleted-status
+   */
+  getDeletedStatusBatch(
+    params: GetDeletedStatusBatchParams
+  ): Promise<LiquidResponse<DeletedStatusBatchResponse>> {
+    return this.http.request({
+      method: "POST",
+      path: `${this.base}/deleted-status`,
       body: params,
     });
   }
